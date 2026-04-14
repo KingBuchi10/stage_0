@@ -4,15 +4,13 @@ import cors from "cors";
 
 const app = express();
 
-// Enable CORS for all origins
+
 app.use(cors());
 
-// GET /api/classify?name={name}
 app.get("/api/classify", async (req, res) => {
   try {
     const { name } = req.query;
 
-    // ---- Validation ----
     if (name === undefined || name === "") {
       return res.status(400).json({
         status: "error",
@@ -27,14 +25,12 @@ app.get("/api/classify", async (req, res) => {
       });
     }
 
-    // ---- Call Genderize API ----
     const response = await axios.get(
       `https://api.genderize.io?name=${encodeURIComponent(name)}`
     );
 
     const { gender, probability, count } = response.data;
 
-    // ---- Edge Case Handling ----
     if (gender === null || count === 0) {
       return res.status(200).json({
         status: "error",
@@ -42,7 +38,6 @@ app.get("/api/classify", async (req, res) => {
       });
     }
 
-    // ---- Processing ----
     const sample_size = count;
 
     const is_confident =
@@ -50,7 +45,6 @@ app.get("/api/classify", async (req, res) => {
 
     const processed_at = new Date().toISOString();
 
-    // ---- Success Response ----
     return res.status(200).json({
       status: "success",
       data: {
@@ -64,7 +58,7 @@ app.get("/api/classify", async (req, res) => {
     });
 
   } catch (error) {
-    // ---- Error Handling ----
+  
     if (error.response) {
       return res.status(502).json({
         status: "error",
@@ -79,8 +73,8 @@ app.get("/api/classify", async (req, res) => {
   }
 });
 
-// ---- Start Server ----
+
 const PORT = 3000;
 app.listen(PORT, () => {
-  console.log(`Server running on port ${PORT}`);
+  console.log(`Server running on port ${PORT} on `);
 });
