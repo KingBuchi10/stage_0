@@ -1,17 +1,17 @@
-import express from "express";
 import axios from "axios";
-import cors from "cors";
 
-const app = express();
+export default async function handler(req, res) {
+  if (req.method !== "GET") {
+    return res.status(405).json({
+      status: "error",
+      message: "Method not allowed",
+    });
+  }
 
-
-app.use(cors());
-
-app.get("/api/classify", async (req, res) => {
   try {
     const { name } = req.query;
 
-    if (name === undefined || name === "") {
+    if (!name || name === "") {
       return res.status(400).json({
         status: "error",
         message: "Missing or empty name parameter",
@@ -58,7 +58,6 @@ app.get("/api/classify", async (req, res) => {
     });
 
   } catch (error) {
-  
     if (error.response) {
       return res.status(502).json({
         status: "error",
@@ -71,10 +70,4 @@ app.get("/api/classify", async (req, res) => {
       message: "Internal server error",
     });
   }
-});
-
-
-const PORT = 3000;
-app.listen(PORT, () => {
-  console.log(`Server running on port ${PORT} on `);
-});
+}
