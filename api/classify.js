@@ -1,6 +1,7 @@
 import axios from "axios";
 
 export default async function handler(req, res) {
+  // Allow only GET requests
   if (req.method !== "GET") {
     return res.status(405).json({
       status: "error",
@@ -11,6 +12,7 @@ export default async function handler(req, res) {
   try {
     const { name } = req.query;
 
+    // Validate input
     if (!name || name === "") {
       return res.status(400).json({
         status: "error",
@@ -25,12 +27,14 @@ export default async function handler(req, res) {
       });
     }
 
+    // Call external API
     const response = await axios.get(
       `https://api.genderize.io?name=${encodeURIComponent(name)}`
     );
 
     const { gender, probability, count } = response.data;
 
+    // Handle no prediction
     if (gender === null || count === 0) {
       return res.status(200).json({
         status: "error",
@@ -38,6 +42,7 @@ export default async function handler(req, res) {
       });
     }
 
+    // Process data
     const sample_size = count;
 
     const is_confident =
@@ -45,6 +50,7 @@ export default async function handler(req, res) {
 
     const processed_at = new Date().toISOString();
 
+    // Send response
     return res.status(200).json({
       status: "success",
       data: {
@@ -58,6 +64,7 @@ export default async function handler(req, res) {
     });
 
   } catch (error) {
+    // Handle API errors
     if (error.response) {
       return res.status(502).json({
         status: "error",
@@ -71,3 +78,4 @@ export default async function handler(req, res) {
     });
   }
 }
+
